@@ -1,0 +1,1 @@
+Sauf mention contraire, tout contenu du wiki est placé sous [CC-BY-NC3](http://creativecommons.org/licenses/by-nc/3.0/fr/) et les sources sous [MIT](https://github.com/ungdev/EtuUTT/blob/master/LICENSE).
