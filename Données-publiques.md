@@ -1,10 +1,10 @@
 Toutes les URL de données publiques sont préfixées de ``/api/public``, par exemple :
 
-    .. code:: text
+```
 
         /api/public/users
         /api/public/orgas
-
+```
 
 Il existe de nombreuses données publiques mises à disposition des étudiants par l'UTT,
 principalement concernant ses étudiants et son personnel (via l'annuaire *LDAP*).
