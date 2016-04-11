@@ -76,7 +76,7 @@ Puis redémarrez *Nginx*
 systemctl restart nginx
 ```
 
-S'il n'y a pas d'erreurs lors du redémarrage d'*Nginx, alors nous pouvons passer à la suite !
+S'il n'y a pas d'erreurs lors du redémarrage d'*Nginx*, alors nous pouvons passer à la suite !
 
 #### PHP7
 
