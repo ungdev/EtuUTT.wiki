@@ -85,11 +85,15 @@ S'il n'y a pas d'erreurs lors du redémarrage d'*Nginx*, alors nous pouvons pass
 **Sur Debian :** Suivez les instructions disponibles [ici](https://memo-linux.com/debian-8-installer-php7-simplement-avec-les-depots-dotdeb). Puis exécutez la commande suivante
 ```sh
 apt install php7.0-fpm php7.0
+systemctl enable php7.0-fpm
+systemctl start php7.0-fpm
 ```
 
 **Sur Archlinux :** Exécutez la commande suivante
 ```sh
 pacman -S php-fpm php
+systemctl enable php-fpm
+systemctl start php-fpm
 ```
 
 * Configuration
@@ -115,4 +119,15 @@ pm.process_idle_timeout = 10s
 
 request_terminate_timeout = 35
 ```
+
+Redémarrez ensuite *PHP-FPM*
+
+```
+# Debian
+systemctl restart php7.0-fpm
+# Archlinux
+systemctl restart php-fpm
+```
+
+S'il n'y a pas d'erreurs lors du redémarrage de *php-fpm*, alors nous pouvons passer à la suite !
 
