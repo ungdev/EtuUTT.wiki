@@ -80,14 +80,14 @@ S'il n'y a pas d'erreurs lors du redémarrage d'*Nginx, alors nous pouvons passe
 
 #### PHP7
 
-* Installation
+* Installation de PHP 7
 
-**Sur Debian :** pour installer PHP7, suivez les instructions disponibles [ici](https://memo-linux.com/debian-8-installer-php7-simplement-avec-les-depots-dotdeb). Puis executez la commande suivante
+**Sur Debian :** Suivez les instructions disponibles [ici](https://memo-linux.com/debian-8-installer-php7-simplement-avec-les-depots-dotdeb). Puis exécutez la commande suivante
 ```sh
 apt install php7.0-fpm php7.0
 ```
 
-**Sur Archlinux :** executez la commande suivante
+**Sur Archlinux :** Exécutez la commande suivante
 ```sh
 pacman -S php-fpm php
 ```
