@@ -94,3 +94,25 @@ pacman -S php-fpm php
 
 * Configuration
 
+**Sur Debian :** Créez et modifiez le fichier `/etc/php7.0/fpm/pool.d/etuutt.conf`
+**Sur Archlinux :** Créez et modifiez le fichier `/etc/php/php-fpm.d/etuutt.conf`
+
+Mettez-y le contenu suivant:
+```
+[etuutt]
+
+user = www-data
+group = www-data
+
+listen = /var/run/php-etuutt.sock
+
+listen.owner = www-data
+listen.group = www-data
+
+pm = ondemand
+pm.max_children = 5
+pm.process_idle_timeout = 10s
+
+request_terminate_timeout = 35
+```
+
