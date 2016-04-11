@@ -134,6 +134,7 @@ S'il n'y a pas d'erreurs lors du redémarrage de *php-fpm*, alors nous pouvons p
 #### EtuUTT
 
 * Récupération du code source
+
 Installez `git` si nécessaire puis exécutez les commandes suivantes
 ```sh
 mkdir -p /var/www
