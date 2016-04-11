@@ -70,7 +70,7 @@ server {
 }
 ```
 
-Puis redémarrez *Nginx*
+* Redémarrage de *Nginx*
 
 ```
 systemctl restart nginx
@@ -120,7 +120,7 @@ pm.process_idle_timeout = 10s
 request_terminate_timeout = 35
 ```
 
-Redémarrez ensuite *PHP-FPM*
+* Redémarrage de *PHP-FPM*
 
 ```
 # Debian
@@ -131,3 +131,12 @@ systemctl restart php-fpm
 
 S'il n'y a pas d'erreurs lors du redémarrage de *php-fpm*, alors nous pouvons passer à la suite !
 
+#### EtuUTT
+
+* Récupération du code source
+Installez `git` si nécessaire puis exécutez les commandes suivantes
+```sh
+mkdir -p /var/www
+cd /var/www
+git clone https://github.com/ungdev/EtuUTT.git etuutt
+```
