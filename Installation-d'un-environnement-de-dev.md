@@ -1,0 +1,93 @@
+La première chose à faire avant de pouvoir développer sur le site étudiant est d'installer un environnement propre et pratique. Attention, cette page décris un environnement de développement et non un environnement de production. Merci donc de ne pas l'utiliser lors du déploiement du site, car cette installation est ni sécurisée, ni optimisée.
+
+### Linux, Nginx, PHP7-FPM, MySQL
+
+Les distributions Linux supportés par cette documentation sont *Debian 8* et *Archlinux*. Nous avons fait le choix d'utiliser cette configuration pour développer ce projet, mais si vous en faites un autre, pensez à modifier cette page pour ajouter votre environnement de développement.
+
+#### Système
+Afin de faciliter le développement, nous conseillons l'ajout d'un nom de domaine locale, pour rendre accessible votre version de développement du site etu via une url du type `http://etuutt/`. Cela permettra de travailler sur ce projet, sans monopoliser le domaine `localhost`
+
+Pour cela, modifiez le fichier `/etc/hosts`, et ajoutez y la ligne suivante
+
+```
+127.0.0.1       localhost.localdomain   etuutt
+```
+
+Ajoutez aussi l'utilisateur qui va coder au groupe `www-data`. Cela vous permettra de modifier les sources du site sans avoir de problèmes de droits.
+
+```sh
+useradd -r www-data # Création du groupe et de l'utilisateur s'il n'existe pas déjà (Archlinux)
+usermod -aG www-data [USERNAME] # Remplacez [USERNAME] par votre username
+```
+
+#### Nginx, le seveur web
+
+* Installation
+```sh
+# Debian
+apt-get install nginx
+# Archlinux
+pacman -S nginx
+```
+* Lancer *Nginx* au démarrage de votre système
+```sh
+systemctl enable nginx
+systemctl start nginx
+```
+* **Sur Archlinux :** il faut préciser sous quel utilisateur sera lancé nginx
+```sh
+nano /etc/nginx/nginx.conf
+# Remplacez la ligne contenant `user` par
+user www-data www-data
+```
+
+* **Sur Archlinux :** il faut ajouter manuellement le dossier de `/etc/nginx/conf.d`
+```sh
+nano /etc/nginx/nginx.conf
+# Ajoutez `include conf.d/*.conf;` à la fin du bloc `http{}`
+mkdir /etc/nginx/conf.d
+```
+
+* Ajoutez le fichier `/etc/nginx/conf.d/etuutt.conf` avec le contenu suivant
+
+```
+server {
+    listen 80;
+    server_name etuutt;
+    root /var/www/etuutt/web;
+
+    location / {
+        try_files $uri /app.php$is_args$args;
+    }
+
+    location ~ ^/(app_dev|config)\.php(/|$) {
+        fastcgi_pass unix:/var/run/php-etuutt.sock;
+        fastcgi_split_path_info ^(.+\.php)(/.*)$;
+        include fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
+        fastcgi_param DOCUMENT_ROOT $realpath_root;
+    }
+}
+```
+
+Puis redémarrez *Nginx*
+
+```
+systemctl restart nginx
+```
+
+S'il n'y a pas d'erreurs lors du redémarrage d'*Nginx, alors nous pouvons passer à la suite !
+
+#### PHP7
+
+* Installation
+
+**Sur Debian :** pour installer PHP7, suivez les instructions disponibles [ici](https://memo-linux.com/debian-8-installer-php7-simplement-avec-les-depots-dotdeb).
+
+**Sur Archlinux :** executez la commande suivante
+```sh
+pacman -S php-fpm
+```
+
+* Configuration
+
