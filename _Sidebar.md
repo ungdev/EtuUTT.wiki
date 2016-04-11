@@ -2,8 +2,8 @@
 * [Conventions](https://github.com/ungdev/EtuUTT/wiki/Conventions)
 * [Administration](https://github.com/ungdev/EtuUTT/wiki/Administration)
 * Core
-  * [Installation](https://github.com/ungdev/EtuUTT/wiki/Installation)
-  * [Déploiement](https://github.com/ungdev/EtuUTT/wiki/D%C3%A9ploiement)
+  * [Installation (dev)](https://github.com/ungdev/EtuUTT/wiki/Installation-d'un-environnement-de-d%C3%A9veloppement)
+  * [Déploiement (prod)](https://github.com/ungdev/EtuUTT/wiki/D%C3%A9ploiement)
 * Modules
   * [Notifications](https://github.com/ungdev/EtuUTT/wiki/Notifications)
   * [Badges](https://github.com/ungdev/EtuUTT/wiki/Badges)
