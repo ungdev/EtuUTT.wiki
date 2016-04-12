@@ -91,12 +91,22 @@ sudo systemctl start php7.0-fpm
 
 **Sur Archlinux :** Exécutez la commande suivante
 ```sh
-sudo pacman -S php-fpm php
+sudo pacman -S php-fpm php php-mcrypt
 suod systemctl enable php-fpm
 sudo systemctl start php-fpm
 ```
 
-* Configuration
+* Activation des modules
+
+**Sur Debian :** Modifiez le fichier ` /etc/php7.0/fpm/php.ini`
+**Sur Archlinux :** Modifiez le fichier `/etc/php/php.ini`
+
+Décommettez-y les lignes suviantes :
+```
+extension=mcrypt.so
+```
+
+* Configuration du domaine virtuel
 
 **Sur Debian :** Créez et modifiez le fichier `/etc/php7.0/fpm/pool.d/etuutt.conf`
 **Sur Archlinux :** Créez et modifiez le fichier `/etc/php/php-fpm.d/etuutt.conf`
@@ -131,6 +141,42 @@ sudo systemctl restart php-fpm
 
 S'il n'y a pas d'erreurs lors du redémarrage de *php-fpm*, alors nous pouvons passer à la suite !
 
+#### MySQL (ou MariaDB)
+
+* Installation de Mysql
+
+```
+# Debian
+ sudo apt-get install mysql-server mysql-client
+
+# Archlinux
+sudo pacman -S mariadb
+sudo mysql_install_db --user=mysql --basedir=/usr --datadir=/var/lib/mysql
+```
+
+* Démarrage du serveur MySQL
+
+```
+# Debian
+sudo systemctl enable mysql
+sudo systemctl start mysql
+
+# Archlinux
+sudo systemctl enable mysqld
+sudo systemctl start mysqld
+```
+#### PhpMyAdmin (facultatif)
+PhpMyAdmin permet de modifier directement votre base de donnée depuis une interface web. Ce n'est pas nécessaire pour développer sur le site etu, mais c'est très utile d'avoir un client comme celui là.
+
+* Installation
+
+```
+# Debian
+sudo apt-get install phpmyadmin
+
+# Archlinux
+sudo pacman -S phpmyadmin
+
 #### Composer
 Composer nous permet de gérer les dépendances du site etu et de les télécharger automatiquement. Ils nous faut donc l'installer.
 
@@ -141,7 +187,20 @@ sudo apt-get install curl php5-cli
 curl -sS https://getcomposer.org/installer | sudo php -- --install-dir=/usr/local/bin --filename=composer
 
 # Archlinux
-php-composer
+sudo pacman -S php-composer
+```
+
+#### Bower
+Bower gère les assets comme les scripts javascript qui seront envoyés au client.
+
+```
+# Debian
+curl -sL https://deb.nodesource.com/setup_5.x | sudo -E bash -
+sudo apt-get install -y nodejs
+sudo npm install -g bower
+
+# Archlinux
+sudo pacman -S bower
 ```
 
 
@@ -156,6 +215,7 @@ sudo mkdir -p /var/www
 cd /var/www
 sudo git clone https://github.com/ungdev/EtuUTT.git etuutt
 sudo chown -R www-data:www-data /var/www
+sudo chmod g+rw -R /var/www
 ```
 
 * Installation des dépendances
@@ -163,6 +223,7 @@ sudo chown -R www-data:www-data /var/www
 ```sh
 cd /var/www/etuutt
 composer install
+bower install
 ```
 
 Si vous avez des problèmes de droits, redémarrez puis vérifiez à l'aide de la commande `groups` que vous faites bien partie du groupe `www-data`. Si ce n'est pas le cas, regardez la partie *Système* de cette doc.
