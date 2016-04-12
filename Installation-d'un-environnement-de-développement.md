@@ -139,6 +139,7 @@ Composer nous permet de gérer les dépendances du site etu et de les téléchar
 cd /usr/src
 sudo apt-get install curl php5-cli
 curl -sS https://getcomposer.org/installer | sudo php -- --install-dir=/usr/local/bin --filename=composer
+
 # Archlinux
 php-composer
 ```
