@@ -1,8 +1,8 @@
 La première chose à faire avant de pouvoir développer sur le site étudiant est d'installer un environnement propre et pratique. Attention, cette page décris un environnement de développement et non un environnement de production. Merci donc de ne pas l'utiliser lors du déploiement du site, car cette installation ,'est ni sécurisée, ni optimisée.
 
-Nous documentons deux types d'installations sur linux :
-* [Une très classique constitué d'un Debian et d'Apache comme serveur web](#linux-debian-apache-php7-mysql)
-* [Une plus atypique avec Archlinux comme OS et Nginx comme serveur web](#linux-archlinux-nginx-php7-fpm-mariadb)
+Nous documentons deux types d'installations sur **linux** :
+* [Une très classique : Debian avec Apache comme serveur web](#linux-debian-apache-php7-mysql)
+* [Une plus atypique : Archlinux avec Nginx comme serveur web](#linux-archlinux-nginx-php7-fpm-mariadb)
 
 On espère que vous trouverez votre bonheur peu importe votre installation (Oui, vous avez le droit d'utiliser Nginx sur Debian :wink:). Si vous faites une installation sur Windows ou mac, nous vous encourageons à compléter cette documentation pour présenter la façon dont vous installer le site etu.
 
@@ -158,30 +158,24 @@ sudo systemctl restart nginx
 
 Vous pouvez enfin accéder à PhpMyAdmin avec l'identifiant `root` sans mot de passe en cliquant [ici](http://phpmyadmin).
 
-#### Composer
-Composer nous permet de gérer les dépendances du site etu et de les télécharger automatiquement. Ils nous faut donc l'installer.
+#### Git, Compser, Bower
+
+* **Git** : Permet de partager facilement les modifications du code d'EtuUTT
+* **Composer** : Permet de gérer les dépendances d'EtuUTT et de les télécharger automatiquement
+* **Bower** : Permet de gèrer les assets comme les scripts javascript qui seront envoyés au client et de les télécharger automatiquement
 
 ```
-sudo pacman -S php-composer
+sudo pacman -S git bower php-composer
 ```
-
-#### Bower
-Bower gère les assets comme les scripts javascript qui seront envoyés au client.
-
-```
-sudo pacman -S bower
-```
-
 #### EtuUTT
 
-* Récupération du code source
+Tout d'abord nous allons récupérer le code source d'EtuUTT
 
-Installez `git` si nécessaire puis exécutez les commandes suivantes
 ```sh
 sudo mkdir -p /var/www
 cd /var/www
 sudo git clone https://github.com/ungdev/EtuUTT.git etuutt
-sudo chown -R www-data:www-data /var/www
+sudo chown -R http:http /var/www
 sudo chmod g+rw -R /var/www
 ```
 
@@ -193,4 +187,4 @@ composer install
 bower install
 ```
 
-Si vous avez des problèmes de droits, redémarrez puis vérifiez à l'aide de la commande `groups` que vous faites bien partie du groupe `www-data`. Si ce n'est pas le cas, regardez la partie *Système* de cette doc.
+Si vous avez des problèmes de droits, redémarrez puis vérifiez à l'aide de la commande `groups` que vous faites bien partie du groupe `http`. Si ce n'est pas le cas, regardez la partie *Système* de cette doc.
