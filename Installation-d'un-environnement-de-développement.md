@@ -67,6 +67,9 @@ S'il n'y a pas d'erreurs lors du redémarrage d'*Apache*, alors nous pouvons pas
 Php7 n'est pas dispo sur debian par défaut, il faut donc un peut bidouiller.
 
 ```sh
+# Passage en root
+su
+
 # Suppression de Php 5 s'il y a
 systemctl stop php5-fpm
 apt-get autoremove --purge php5*
@@ -77,21 +80,21 @@ wget -O- https://www.dotdeb.org/dotdeb.gpg | apt-key add -
 apt update
 
 # installation
-apt install php7.0 php7.0-fpm php7.0-mysql php7.0-gd php7.0-mcrypt
+apt install php7.0 php7.0-fpm php7.0-mysql php7.0-gd php7.0-mcrypt php7.0-ldap
 
 # Lancement de php-fpm
-suod systemctl enable php7.0-fpm
-sudo systemctl start php7.0-fpm
+systemctl enable php7.0-fpm
+systemctl start php7.0-fpm
+
+# Sortie du root
+exit
 ```
 
-Pour activer les modules nécéssaire au site etu, modifiez le fichier `/etc/php/php.ini`. Décommettez-y les lignes suviantes :
-```
-extension=mcrypt.so
-extension=mysqli.so
-extension=pdo_mysql.so
-extension=iconv.so
-extension=ldap.so
-extension=gd.so
+Les modules installés s'active automatiqument. Il reste cependant un module à activer :
+```sh
+echo "; configuration for php iconv module
+; priority=20
+extension=iconv.so" > /etc/php/7.0/fpm/conf.d/20-iconv.ini
 ```
 
 Redémarrez ensuite *PHP-FPM*
