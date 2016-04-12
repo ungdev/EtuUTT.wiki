@@ -232,6 +232,21 @@ php app/console etu:uv:sync
 php app/console etu:users:sync
 ```
 
+#### C'est parti !
+
+Ca y est, vous avec un EtuUTT qui fonctionne sur http://etuutt/ . Et vous pouvez normalement vous connecter avec des comptes *extérieurs* :
+
+```
+Compte administrateur
+   username: admin
+   mot de passe: admin
+
+Compte utilisateur
+   username: user
+   mot de passe: user
+```
+Si ça ne marche pas, sachez que vous pouvez toujours créer un compte et lui donner des droits admin depuis la console.
+
 #### En cas de soucis
 
 Les logs de nginx et les erreurs PHP qui empêcheraient Symfony de fonctionner, sont disponible dans les journaux système. Pour les suivre (laissez un terminal de coté avec cette commande qui tourne) :
