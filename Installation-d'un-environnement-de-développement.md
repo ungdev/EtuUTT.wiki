@@ -59,6 +59,7 @@ server {
     location / {
         try_files $uri /app.php$is_args$args;
     }
+
     location ~ ^/(app|config)\.php(/|$) {
         fastcgi_pass unix:/var/run/php-fpm/php-fpm.sock;
         fastcgi_split_path_info ^(.+\.php)(/.*)$;
