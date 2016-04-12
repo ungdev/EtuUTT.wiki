@@ -89,6 +89,7 @@ Pour activer les modules nécéssaire au site etu, modifiez le fichier `/etc/php
 ```
 extension=mcrypt.so
 extension=mysqli.so
+extension=pdo_mysql.so
 ```
 
 Redémarrez ensuite *PHP-FPM*
