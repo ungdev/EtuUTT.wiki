@@ -16,8 +16,8 @@ Pour cela, modifiez le fichier `/etc/hosts`, et ajoutez y la ligne suivante
 Ajoutez aussi l'utilisateur qui va coder au groupe `www-data`. Cela vous permettra de modifier les sources du site sans avoir de problèmes de droits.
 
 ```sh
-useradd -r www-data # Création du groupe et de l'utilisateur s'il n'existe pas déjà (Archlinux)
-usermod -aG www-data [USERNAME] # Remplacez [USERNAME] par votre username
+sudo useradd -r www-data # Création du groupe et de l'utilisateur s'il n'existe pas déjà (Archlinux)
+sudo usermod -aG www-data [USERNAME] # Remplacez [USERNAME] par votre username
 ```
 
 #### Nginx, le seveur web
@@ -25,27 +25,27 @@ usermod -aG www-data [USERNAME] # Remplacez [USERNAME] par votre username
 * Installation
 ```sh
 # Debian
-apt-get install nginx
+sudo apt-get install nginx
 # Archlinux
-pacman -S nginx
+sudo pacman -S nginx
 ```
 * Lancer *Nginx* au démarrage de votre système
 ```sh
-systemctl enable nginx
-systemctl start nginx
+sudo systemctl enable nginx
+sudo systemctl start nginx
 ```
 * **Sur Archlinux :** il faut préciser sous quel utilisateur sera lancé nginx
 ```sh
-nano /etc/nginx/nginx.conf
+sudo nano /etc/nginx/nginx.conf
 # Remplacez la ligne contenant `user` par
 user www-data www-data
 ```
 
 * **Sur Archlinux :** il faut ajouter manuellement le dossier de `/etc/nginx/conf.d`
 ```sh
-nano /etc/nginx/nginx.conf
+sudo nano /etc/nginx/nginx.conf
 # Ajoutez `include conf.d/*.conf;` à la fin du bloc `http{}`
-mkdir /etc/nginx/conf.d
+sudo mkdir /etc/nginx/conf.d
 ```
 
 * Ajoutez le fichier `/etc/nginx/conf.d/etuutt.conf` avec le contenu suivant
@@ -73,7 +73,7 @@ server {
 * Redémarrage de *Nginx*
 
 ```
-systemctl restart nginx
+sudo systemctl restart nginx
 ```
 
 S'il n'y a pas d'erreurs lors du redémarrage d'*Nginx*, alors nous pouvons passer à la suite !
@@ -84,16 +84,16 @@ S'il n'y a pas d'erreurs lors du redémarrage d'*Nginx*, alors nous pouvons pass
 
 **Sur Debian :** Suivez les instructions disponibles [ici](https://memo-linux.com/debian-8-installer-php7-simplement-avec-les-depots-dotdeb). Puis exécutez la commande suivante
 ```sh
-apt install php7.0-fpm php7.0
-systemctl enable php7.0-fpm
-systemctl start php7.0-fpm
+sudo apt-get install php7.0-fpm php7.0
+sudo systemctl enable php7.0-fpm
+sudo systemctl start php7.0-fpm
 ```
 
 **Sur Archlinux :** Exécutez la commande suivante
 ```sh
-pacman -S php-fpm php
-systemctl enable php-fpm
-systemctl start php-fpm
+sudo pacman -S php-fpm php
+suod systemctl enable php-fpm
+sudo systemctl start php-fpm
 ```
 
 * Configuration
@@ -124,9 +124,9 @@ request_terminate_timeout = 35
 
 ```
 # Debian
-systemctl restart php7.0-fpm
+sudo systemctl restart php7.0-fpm
 # Archlinux
-systemctl restart php-fpm
+sudo systemctl restart php-fpm
 ```
 
 S'il n'y a pas d'erreurs lors du redémarrage de *php-fpm*, alors nous pouvons passer à la suite !
@@ -152,9 +152,10 @@ php-composer
 
 Installez `git` si nécessaire puis exécutez les commandes suivantes
 ```sh
-mkdir -p /var/www
+sudo mkdir -p /var/www
 cd /var/www
-git clone https://github.com/ungdev/EtuUTT.git etuutt
+sudo git clone https://github.com/ungdev/EtuUTT.git etuutt
+sudo chown -R www-data:www-data /var/www
 ```
 
 * Installation des dépendances
