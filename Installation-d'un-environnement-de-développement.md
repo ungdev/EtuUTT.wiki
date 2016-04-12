@@ -55,51 +55,33 @@ Créez le fichier `/etc/apache2/sites-available/010-etuutt.conf` avec le contenu
 </VirtualHost>
 ```
 
+Activation du Vhost
 ```sh
-sudo mkdir /etc/nginx/conf.d
+sudo a2ensite 010-etuutt
+sudo systemctl reload apache2
 ```
 
-Modifiez le fichier `/etc/nginx/nginx.conf` et ajoutez la ligne suivante à la fin du bloc `http{}`
+S'il n'y a pas d'erreurs lors du redémarrage d'*Apache*, alors nous pouvons passer à la suite !
 
-```
-include conf.d/*.conf;` 
-```
+#### PHP7-FPM
+Php7 n'est pas dispo sur debian par défaut, il faut donc un peut bidouiller.
 
-Créez le fichier `/etc/nginx/conf.d/etuutt.conf` avec le contenu suivant
-
-```
-server {
-    listen 80;
-    server_name etuutt;
-    root /var/www/etuutt/web;
-
-    location / {
-        try_files $uri /app.php$is_args$args;
-    }
-
-    location ~ ^/(app|config)\.php(/|$) {
-        fastcgi_pass unix:/var/run/php-fpm/php-fpm.sock;
-        fastcgi_split_path_info ^(.+\.php)(/.*)$;
-        include fastcgi_params;
-        fastcgi_param SCRIPT_FILENAME  $realpath_root$fastcgi_script_name;
-        fastcgi_param DOCUMENT_ROOT $realpath_root;
-    }
-}
-```
-
-Relancez *Nginx*
-
-```
-sudo systemctl restart nginx
-```
-
-S'il n'y a pas d'erreurs lors du redémarrage d'*Nginx*, alors nous pouvons passer à la suite !
-
-#### PHP7
 ```sh
-sudo pacman -S php-fpm php php-mcrypt php-gd
-suod systemctl enable php-fpm
-sudo systemctl start php-fpm
+# Suppression de Php 5 s'il y a
+systemctl stop php5-fpm
+apt-get autoremove --purge php5*
+
+# Ajout du dépot
+echo "deb http://packages.dotdeb.org jessie all" > /etc/apt/sources.list.d/dotdeb.list
+wget -O- https://www.dotdeb.org/dotdeb.gpg | apt-key add -
+apt update
+
+# installation
+apt install php7.0 php7.0-fpm php7.0-mysql php7.0-gd php7.0-mcrypt
+
+# Lancement de php-fpm
+suod systemctl enable php7.0-fpm
+sudo systemctl start php7.0-fpm
 ```
 
 Pour activer les modules nécéssaire au site etu, modifiez le fichier `/etc/php/php.ini`. Décommettez-y les lignes suviantes :
