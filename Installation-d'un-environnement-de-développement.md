@@ -59,7 +59,7 @@ server {
     location / {
         try_files $uri /app.php$is_args$args;
     }
-    location ~ ^/(app_dev|config)\.php(/|$) {
+    location ~ ^/(app|config)\.php(/|$) {
         fastcgi_pass unix:/var/run/php-fpm/php-fpm.sock;
         fastcgi_split_path_info ^(.+\.php)(/.*)$;
         include fastcgi_params;
@@ -98,18 +98,11 @@ sudo systemctl restart php-fpm
 
 S'il n'y a pas d'erreurs lors du redémarrage de *php-fpm*, alors nous pouvons passer à la suite !
 
-#### MySQL (ou MariaDB)
-
-* Installation de Mysql
+#### MariaDB
 
 ```
 sudo pacman -S mariadb
 sudo mysql_install_db --user=mysql --basedir=/usr --datadir=/var/lib/mysql
-```
-
-* Démarrage du serveur MySQL
-
-```sh
 sudo systemctl enable mysqld
 sudo systemctl start mysqld
 ```
@@ -117,15 +110,11 @@ sudo systemctl start mysqld
 #### PhpMyAdmin (facultatif)
 PhpMyAdmin permet de modifier directement votre base de donnée depuis une interface web. Ce n'est pas nécessaire pour développer sur le site etu, mais c'est très utile d'avoir un client comme celui là.
 
-* Installation
-
 ```
 sudo pacman -S phpmyadmin
 ```
 
-Créez ensuite le fichier de conf nginx suivant
-
-* `/etc/nginx/conf.d/phpmyadmin.conf`
+Créez le fichier de conf nginx suivant : `/etc/nginx/conf.d/phpmyadmin.conf`
 ```
 server {
     listen 80;
@@ -179,7 +168,7 @@ sudo chown -R http:http /var/www
 sudo chmod g+rw -R /var/www
 ```
 
-* Installation des dépendances
+Installation des dépendances
 
 ```sh
 cd /var/www/etuutt
@@ -188,3 +177,13 @@ bower install
 ```
 
 Si vous avez des problèmes de droits, redémarrez puis vérifiez à l'aide de la commande `groups` que vous faites bien partie du groupe `http`. Si ce n'est pas le cas, regardez la partie *Système* de cette doc.
+
+Certains fichiers seront propres à toute configuration, ils ne sont donc pas sur Github, et donc pas dans le code source que vous avez téléchargé. Mais pas d'inquiétude, il y a des exemples que nous allons copier.
+
+```sh
+cd /var/www/etuutt
+cp web/app.php.dev web/app.php # Porte d'entrée du site etu, en configuration développement (barre de debug symfony, etc.)
+cp -R web/uploads.dist web/uploads/ # Dossier où sont uploadé tous les fichiers des utilisateurs
+cp app/config/version.yml.dist app/config/version.yml # Fichier utilisé pour la prod, nous n'y toucherons pas.
+cp app/config/parameters.yml.dist app/config/parameters.yml
+```
