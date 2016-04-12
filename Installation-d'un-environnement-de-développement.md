@@ -80,7 +80,7 @@ S'il n'y a pas d'erreurs lors du redémarrage d'*Nginx*, alors nous pouvons pass
 
 #### PHP7
 ```sh
-sudo pacman -S php-fpm php php-mcrypt
+sudo pacman -S php-fpm php php-mcrypt php-gd
 suod systemctl enable php-fpm
 sudo systemctl start php-fpm
 ```
@@ -90,6 +90,9 @@ Pour activer les modules nécéssaire au site etu, modifiez le fichier `/etc/php
 extension=mcrypt.so
 extension=mysqli.so
 extension=pdo_mysql.so
+extension=iconv.so
+extension=ldap.so
+extension=gd.so
 ```
 
 Redémarrez ensuite *PHP-FPM*
@@ -190,11 +193,41 @@ cp app/config/version.yml.dist app/config/version.yml # Fichier utilisé pour la
 cp app/config/parameters.yml.dist app/config/parameters.yml
 ```
 
-Nous allons maintenant configurer le site etu par rapport à votre installation. Modifiez le fichier `app/config/parameters.yml`. Vous y trouverez vos parametres de base de donnée, mais si vous avez suivis cette doc, vous n'avez pas à la modifier.
+Pour la configuration d'EtuUTT, modifiez le fichier `app/config/parameters.yml`. Vous y trouverez vos paramètres de base de donnée, mais si vous avez suivis cette doc, vous n'avez pas à les modifier. Vous devez par contre remplacer
 
-Vous devez par contre remplacer
 ```yml
     domain:            etu.utt.fr
 #par
     domain:            etuutt
+```
+
+Pour créer la base de donnée et sa structure, exécutez les commandes suivantes.
+
+```sh
+# Note: on peu pas utiliser doctrine:schema:create car https://github.com/doctrine/DoctrineBundle/issues/351
+mysql --user=root --execute="CREATE DATABASE etuutt;"
+php app/console doctrine:schema:update --force
+```
+
+Il faut maintenant générer et installer les assets.
+
+```sh
+php app/console assets:install
+php app/console assetic:dump
+```
+
+Il ne nous reste plus qu'à remplir la base de donnée.
+
+```
+php app/console doctrine:fixtures:load # Ajoute en base des lignes d'exemple
+php app/console etu:badges:import # Charge la liste des badges actuelle
+php app/console etu:cities:import # Charge la liste des villes en france
+
+# Charge la liste des UV depuis le guide des UVs
+sudo pacman -S poppler
+php app/console etu:uv:import http://www.utt.fr/_resources/GuideUV2015-16_ebook.pdf?download=true
+php app/console etu:uv:sync
+
+# Uniquement sur le réseau local de l'UTT, vous pouvez charger la liste des etudiants
+php app/console etu:users:sync
 ```
