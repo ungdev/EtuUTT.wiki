@@ -189,3 +189,12 @@ cp -R web/uploads.dist web/uploads/ # Dossier où sont uploadé tous les fichier
 cp app/config/version.yml.dist app/config/version.yml # Fichier utilisé pour la prod, nous n'y toucherons pas.
 cp app/config/parameters.yml.dist app/config/parameters.yml
 ```
+
+Nous allons maintenant configurer le site etu par rapport à votre installation. Modifiez le fichier `app/config/parameters.yml`. Vous y trouverez vos parametres de base de donnée, mais si vous avez suivis cette doc, vous n'avez pas à la modifier.
+
+Vous devez par contre remplacer
+```yml
+    domain:            etu.utt.fr
+#par
+    domain:            etuutt
+```
