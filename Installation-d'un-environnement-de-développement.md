@@ -1,8 +1,8 @@
 La première chose à faire avant de pouvoir développer sur le site étudiant est d'installer un environnement propre et pratique. Attention, cette page décris un environnement de développement et non un environnement de production. Merci donc de ne pas l'utiliser lors du déploiement du site, car cette installation ,'est ni sécurisée, ni optimisée.
 
 Nous documentons deux types d'installations sur linux :
-* Une très classique constitué d'un Debian et d'Apache comme serveur web
-* Une plus atypique avec Archlinux comme OS et Nginx comme serveur web
+* [Une très classique constitué d'un Debian et d'Apache comme serveur web](#linux-debian-apache-php7-mysql)
+* [Une plus atypique avec Archlinux comme OS et Nginx comme serveur web](#linux-archlinux-nginx-php7-fpm-mariadb)
 
 On espère que vous trouverez votre bonheur peu importe votre installation (Oui, vous avez le droit d'utiliser Nginx sur Debian :wink:). Si vous faites une installation sur Windows ou mac, nous vous encourageons à compléter cette documentation pour présenter la façon dont vous installer le site etu.
 
