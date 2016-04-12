@@ -85,9 +85,6 @@ apt install php7.0 php7.0-fpm php7.0-mysql php7.0-gd php7.0-mcrypt php7.0-ldap
 # Lancement de php-fpm
 systemctl enable php7.0-fpm
 systemctl start php7.0-fpm
-
-# Sortie du root
-exit
 ```
 
 Les modules installés s'active automatiqument. Il reste cependant un module à activer :
@@ -100,69 +97,75 @@ extension=iconv.so" > /etc/php/7.0/fpm/conf.d/20-iconv.ini
 Redémarrez ensuite *PHP-FPM*
 
 ```
-sudo systemctl restart php-fpm
+systemctl restart php7.0-fpm
 ```
 
 S'il n'y a pas d'erreurs lors du redémarrage de *php-fpm*, alors nous pouvons passer à la suite !
 
-#### MariaDB
+#### MySQL
 
 ```
-sudo pacman -S mariadb
-sudo mysql_install_db --user=mysql --basedir=/usr --datadir=/var/lib/mysql
-sudo systemctl enable mysqld
-sudo systemctl start mysqld
+apt install mysql-server # Vous pouvez ne pas mettre de mot de passe root
+systemctl enable
+systemctl start
 ```
 
 #### PhpMyAdmin (facultatif)
 PhpMyAdmin permet de modifier directement votre base de donnée depuis une interface web. Ce n'est pas nécessaire pour développer sur le site etu, mais c'est très utile d'avoir un client comme celui là.
 
 ```
-sudo pacman -S phpmyadmin
+apt install phpmyadmin
 ```
 
-Créez le fichier de conf nginx suivant : `/etc/nginx/conf.d/phpmyadmin.conf`
+Créez le fichier de conf Apache2 suivant : `/etc/apache2/sites-available/010-phpmyadmin.conf`
 ```
-server {
-    listen 80;
-    server_name phpmyadmin;
-    root /usr/share/webapps/phpMyAdmin;
-    index index.php;
+<VirtualHost *:80>
+    ServerName phpmyadmin
+    ServerAlias phpmyadmin
 
-    location ~* \.php$
-    {
-        fastcgi_pass unix:/var/run/php-fpm/php-fpm.sock;
-        fastcgi_index index.php;
-        fastcgi_split_path_info ^(.+\.php)(.*)$;
-        include fastcgi_params;
-        fastcgi_param SCRIPT_FILENAME  $realpath_root$fastcgi_script_name;
-    }
-}
+    <FilesMatch \.php$>
+        SetHandler proxy:fcgi://127.0.0.1:9000
+    </FilesMatch>
+
+    DocumentRoot /usr/share/phpmyadmin
+
+    include /etc/phpmyadmin/apache.conf
+</VirtualHost>
 ```
 
-Modifiez ensuite `/etc/webapps/phpmyadmin/config.inc.php` afin d'autoriser la connexion sans mot de passe en remplaçant
+Modifiez ensuite `/etc/phpmyadmin/config.inc.php` afin d'autoriser la connexion sans mot de passe en remplaçant
 ```php
-$cfg['Servers'][$i]['AllowNoPassword'] = false;
-// par
-$cfg['Servers'][$i]['AllowNoPassword'] = true;
+# décomentez
+$cfg['Servers'][$i]['AllowNoPassword'] = TRUE;
 ```
 
-Redémarrez enfin *nginx*
+Activez le vhost et redémarrez *apache2*
 ```
-sudo systemctl restart nginx
+a2ensite 010-phpmyadmin
+systemctl restart apache2
 ```
 
-Vous pouvez enfin accéder à PhpMyAdmin avec l'identifiant `root` sans mot de passe en cliquant [ici](http://phpmyadmin).
+Vous pouvez enfin accéder à PhpMyAdmin avec l'identifiant `root` en cliquant [ici](http://phpmyadmin).
 
 #### Git, Compser, Bower
 
 * **Git** : Permet de partager facilement les modifications du code d'EtuUTT
 * **Composer** : Permet de gérer les dépendances d'EtuUTT et de les télécharger automatiquement
-* **Bower** : Permet de gèrer les assets comme les scripts javascript qui seront envoyés au client et de les télécharger automatiquement
+* **Bower** : Permet de gèrer les assets comme les scripts javascript qui seront envoyés au client et de les télécharger automatiquement. Pour installer `bower`, il faut cependant installer `npm`
 
 ```
-sudo pacman -S git bower php-composer
+# Git
+apt install git
+
+# Composer
+curl -s https://getcomposer.org/installer | php
+mv composer.phar /usr/local/bin/composer
+
+# Bower
+apt install npm
+npm install -g bower
 ```
+
 #### EtuUTT
 
 Tout d'abord nous allons récupérer le code source d'EtuUTT
