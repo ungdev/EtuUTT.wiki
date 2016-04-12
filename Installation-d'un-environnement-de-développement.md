@@ -131,6 +131,20 @@ systemctl restart php-fpm
 
 S'il n'y a pas d'erreurs lors du redémarrage de *php-fpm*, alors nous pouvons passer à la suite !
 
+#### Composer
+Composer nous permet de gérer les dépendances du site etu et de les télécharger automatiquement. Ils nous faut donc l'installer.
+
+```
+# Debian
+cd /usr/src
+sudo apt-get install curl php5-cli
+curl -sS https://getcomposer.org/installer | sudo php -- --install-dir=/usr/local/bin --filename=composer
+# Archlinux
+php-composer
+```
+
+
+
 #### EtuUTT
 
 * Récupération du code source
@@ -141,3 +155,7 @@ mkdir -p /var/www
 cd /var/www
 git clone https://github.com/ungdev/EtuUTT.git etuutt
 ```
+
+* Installation des dépendances
+
+```sh
