@@ -169,7 +169,7 @@ npm install -g bower
 
 #### EtuUTT
 
-Tout d'abord nous allons récupérer le code source d'EtuUTT
+Tout d'abord nous allons récupérer le code source d'EtuUTT. Assurez vous de **ne plus être en root.**
 
 ```sh
 sudo mkdir -p /var/www
