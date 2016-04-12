@@ -234,7 +234,7 @@ php app/console etu:users:sync
 
 #### En cas de soucis
 
-Les logs de nginx et les erreurs PHP qui empêcherais symfony de fonctionner (la plupart des erreurs vous seront affiché à l'écran), sont disponible dans les journaux système. Pour les suivre (laissez un terminal de coté avec cette commande qui tourne) :
+Les logs de nginx et les erreurs PHP qui empêcheraient Symfony de fonctionner, sont disponible dans les journaux système. Pour les suivre (laissez un terminal de coté avec cette commande qui tourne) :
 ```sh
 sudo journalctl -fu nginx # Le 'f' pour follow (suivre) et le 'u' pour filtrer juste ce qu'on veut
 ```
