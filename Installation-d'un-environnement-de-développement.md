@@ -158,6 +158,7 @@ Vous pouvez enfin accéder à PhpMyAdmin avec l'identifiant `root` en cliquant [
 apt install git
 
 # Composer
+apt install curl
 curl -s https://getcomposer.org/installer | php
 mv composer.phar /usr/local/bin/composer
 
