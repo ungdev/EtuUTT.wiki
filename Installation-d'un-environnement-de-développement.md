@@ -184,7 +184,7 @@ Installation des dépendances
 ```sh
 cd /var/www/etuutt
 composer install
-bower install
+nodejs /usr/local/bin/bower install
 ```
 
 Si vous avez des problèmes de droits, redémarrez puis vérifiez à l'aide de la commande `groups` que vous faites bien partie du groupe `www-data`. Si ce n'est pas le cas, regardez la partie *Système* de cette doc.
@@ -230,7 +230,7 @@ php app/console etu:badges:import # Charge la liste des badges actuelle
 php app/console etu:cities:import # Charge la liste des villes en france
 
 # Charge la liste des UV depuis le guide des UVs
-sudo pacman -S poppler
+sudo apt install poppler-utils
 php app/console etu:uv:import http://www.utt.fr/_resources/GuideUV2015-16_ebook.pdf?download=true
 php app/console etu:uv:sync
 
