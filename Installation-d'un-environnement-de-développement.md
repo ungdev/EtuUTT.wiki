@@ -161,3 +161,8 @@ sudo chown -R www-data:www-data /var/www
 * Installation des dépendances
 
 ```sh
+cd /var/www/etuutt
+composer install
+```
+
+Si vous avez des problèmes de droits, redémarrez puis vérifiez à l'aide de la commande `groups` que vous faites bien partie du groupe `www-data`. Si ce n'est pas le cas, regardez la partie *Système* de cette doc.
