@@ -80,7 +80,7 @@ wget -O- https://www.dotdeb.org/dotdeb.gpg | apt-key add -
 apt update
 
 # installation
-apt install php7.0 php7.0-fpm php7.0-mysql php7.0-gd php7.0-mcrypt php7.0-ldap
+apt install php7.0 php7.0-fpm php7.0-mysql php7.0-gd php7.0-mcrypt php7.0-ldap php7.0-curl
 
 # Lancement de php-fpm
 systemctl enable php7.0-fpm
@@ -187,7 +187,7 @@ composer install
 bower install
 ```
 
-Si vous avez des problèmes de droits, redémarrez puis vérifiez à l'aide de la commande `groups` que vous faites bien partie du groupe `http`. Si ce n'est pas le cas, regardez la partie *Système* de cette doc.
+Si vous avez des problèmes de droits, redémarrez puis vérifiez à l'aide de la commande `groups` que vous faites bien partie du groupe `www-data`. Si ce n'est pas le cas, regardez la partie *Système* de cette doc.
 
 Certains fichiers seront propres à toute configuration, ils ne sont donc pas sur Github, et donc pas dans le code source que vous avez téléchargé. Mais pas d'inquiétude, il y a des exemples que nous allons copier.
 
