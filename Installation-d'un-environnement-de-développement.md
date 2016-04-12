@@ -175,7 +175,7 @@ Tout d'abord nous allons récupérer le code source d'EtuUTT. Assurez vous de **
 sudo mkdir -p /var/www
 cd /var/www
 sudo git clone https://github.com/ungdev/EtuUTT.git etuutt
-sudo chown -R http:http /var/www
+sudo chown -R www-data:www-data /var/www
 sudo chmod g+rw -R /var/www
 ```
 
