@@ -1,12 +1,12 @@
 La première chose à faire avant de pouvoir développer sur le site étudiant est d'installer un environnement propre et pratique. Attention, cette page décris un environnement de développement et non un environnement de production. Merci donc de ne pas l'utiliser lors du déploiement du site, car cette installation ,'est ni sécurisée, ni optimisée.
 
 Nous documentons deux types d'installations sur **linux** :
-* [Une très classique : Debian avec Apache comme serveur web](#linux-debian-apache-php7-fpm-mysql)
+* [Une très classique : Debian avec Apache comme serveur web](#linux-debian-apache-php7-mysql)
 * [Une plus atypique : Archlinux avec Nginx comme serveur web](#linux-archlinux-nginx-php7-fpm-mariadb)
 
 On espère que vous trouverez votre bonheur peu importe votre installation (Oui, vous avez le droit d'utiliser Nginx sur Debian :wink:). Si vous faites une installation sur Windows ou mac, nous vous encourageons à compléter cette documentation pour présenter la façon dont vous installer le site etu.
 
-### Linux, Debian, Apache, Php7-fpm, MySQL
+### Linux, Debian, Apache, Php7, MySQL
 
 #### Système
 Afin de faciliter le développement, nous conseillons l'ajout d'un nom de domaine locale, pour rendre accessible votre version de développement du site etu via une url du type `http://etuutt/`. Cela permettra de travailler sur ce projet, sans monopoliser le domaine `localhost`.
@@ -37,21 +37,35 @@ Créez le fichier `/etc/apache2/sites-available/010-etuutt.conf` avec le contenu
 
 ```
 <VirtualHost *:80>
-    ServerName etuutt
-    ServerAlias etuutt
+  ServerName etuutt
+  ServerAlias etuutt
 
-    <FilesMatch \.php$>
-        SetHandler proxy:fcgi://127.0.0.1:9000
+  DocumentRoot /var/www/etuutt/web
+
+  <Directory /var/www/etuutt/web>
+    AllowOverride None
+    Order Allow,Deny
+    Allow from All
+
+    <IfModule mod_rewrite.c>
+      Options -MultiViews
+      RewriteEngine On
+      RewriteCond %{REQUEST_FILENAME} !-f
+      RewriteRule ^(.*)$ app.php [QSA,L]
+    </IfModule>
+  </Directory>
+
+
+  <IfModule mod_php7.0.c>
+    <FilesMatch "\.php$">
+      SetHandler application/x-httpd-php
+      Require all granted
     </FilesMatch>
+   </IfModule>
 
-    DocumentRoot /var/www/etuutt/web
-    <Directory /var/www/etuutt/web>
-        AllowOverride All
-        Require all granted
-    </Directory>
-
-    ErrorLog /var/log/apache2/project_error.log
-    CustomLog /var/log/apache2/project_access.log combined
+    ErrorLog /var/log/apache2/etuutt_error.log
+    CustomLog /var/log/apache2/etuutt_access.log combined
+    
 </VirtualHost>
 ```
 
@@ -80,7 +94,7 @@ wget -O- https://www.dotdeb.org/dotdeb.gpg | apt-key add -
 apt update
 
 # installation
-apt install php7.0 php7.0-fpm php7.0-mysql php7.0-gd php7.0-mcrypt php7.0-ldap php7.0-curl
+apt install php7.0 libapache2-mod-php7.0 php7.0-mysql php7.0-gd php7.0-mcrypt php7.0-ldap php7.0-curl
 
 # Lancement de php-fpm
 systemctl enable php7.0-fpm
@@ -120,16 +134,18 @@ apt install phpmyadmin
 Créez le fichier de conf Apache2 suivant : `/etc/apache2/sites-available/010-phpmyadmin.conf`
 ```
 <VirtualHost *:80>
-    ServerName phpmyadmin
-    ServerAlias phpmyadmin
+  ServerName phpmyadmin
+  ServerAlias phpmyadmin
 
-    <FilesMatch \.php$>
-        SetHandler proxy:fcgi://127.0.0.1:9000
+  <IfModule mod_php7.0.c>
+    <FilesMatch "\.php$">
+      SetHandler application/x-httpd-php
+      Require all granted
     </FilesMatch>
+  </IfModule>
 
-    DocumentRoot /usr/share/phpmyadmin
+  DocumentRoot /usr/share/phpmyadmin
 
-    include /etc/phpmyadmin/apache.conf
 </VirtualHost>
 ```
 
