@@ -1,15 +1,17 @@
 Tout le système d'identification d'EtuUTT utilise le composant *Security* de Symfony. On utilise donc le système de *roles*.
 
-Un Rôle est tout simplement une permission ou un groupe de permissions. L'avantage de ces rôles, c'est qu'on peut lui faire hériter d'autres rôles. Sur EtuUTT nous avons choisis de faire trois types de rôles :
+Un Rôle est tout simplement une permission ou un groupe de permissions. L'avantage de ces rôles, c'est qu'on peut faire en sorte qu'un role en implique un autre, et c'est modifiable très facilement.
+
+Sur EtuUTT nous avons choisis de faire trois types de rôles :
 * Les groupes de permissions : Administrateur, modérateur, etc.
 * Les droits élémentaires : le droit de voir les photos d'argentique, le droit de les administrer, etc.
 * Les rôles automatiques : Il sont générés automatiquement en fonction du type de compte.
 
-Dans le code, on ne vérifiera donc que les rôles élémentaires et parfois les rôles automatiques. Si vous ajoutez une nouvelle fonctionnalité, il suffira d'ajouter un nouveau rôle.
+Dans le code, on ne vérifiera donc que les droits élémentaires et parfois les rôles automatiques. Si vous ajoutez une nouvelle fonctionnalité, il suffira d'ajouter un nouveau rôle élémentaire.
 
 Attribuer un groupe de permission à un membre
 ------------------------------------------------
-Vous devez disposer du droit élémentaire `ROLE_CORE_ADMIN_ROLES` pour faire cela (il est donné par `ROLE_ADMIN`.
+Vous devez disposer du droit élémentaire `ROLE_CORE_ADMIN_ROLES` pour faire cela (il est donné par `ROLE_ADMIN`).
 
 Rendez vous sur le profil du compte que vous souhaitez modifier. (en le recherchant sur le trombi par exemple). Puis cliquez sur le bouton *Modifier ses permissions*. Sur cette page vous pourrez attribuer des groupes de permissions en cochant les cases, ou voir les droits élémentaires associés en cliquant sur les nom de groupes.
 
@@ -85,11 +87,11 @@ class ExampleManager
 Voir et modifier la hiérarchie des rôles
 ----------------------------------------
 
-Sur EtuUTT en bas de la page [admin/users/permissions](http://etu.utt.fr/admin/users/permissions), vous pouvez voir la hiérarchie des roles. Cette hiérarchie fait en sorte que lorsqu'on est dans un *role de groupe* ou dans un *role automatique*, on hérite de toutes les permissions élémentaires qui y sont associés.
+Pour voir la hiérarchie des rôles, rendez-vous sur EtuUTT. Sur [admin/users/permissions](http://etu.utt.fr/admin/users/permissions), en bas de la page, vous pouvez voir la hiérarchie des rôles. Cette hiérarchie montre quel groupe de permission implique quels rôles élémentaires.
 
 Pour modifier la hiérarchie des rôles, il faut modifier `app/config/security.yml`.
 
-Notez que tout role créé **doit commencer par `ROLE_`** sinon il ne sera pas valide. (imposé par symfony)
+Notez que tout rôle créé **doit commencer par `ROLE_`** sinon il ne sera pas valide. (imposé par symfony)
 
 Si vous souhaitez ajouter un nouveau rôle (que ce soit un groupe de permission ou un droit élémentaire), alors il vous suffit de l'ajouter au fichier `app/config/security.yml`. Puis ajouter sa description dans `src/Etu/Core/UserBundle/Resources/translations/messages.fr.yml` à la catégorie `user.admin.userRoles`.
 
