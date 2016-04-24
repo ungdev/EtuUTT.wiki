@@ -3,7 +3,7 @@ Tout le système d'identification d'EtuUTT utilise le composant *Security* de Sy
 Un Rôle est tout simplement une permission ou un groupe de permissions. L'avantage de ces rôles, c'est qu'on peut lui faire hériter d'autres rôles. Sur EtuUTT nous avons choisis de faire trois types de rôles :
 * Les roles de groupe : Administrateur, modérateur, etc.
 * Les roles élémentaires : le droit de voir les photos d'argentique, le droit de les administer, etc.
-* Les roles automatiques : Il dépendent du type de compte par exemple.
+* Les roles automatiques : Il sont générés automatiquement en fonction du type de compte.
 
 Dans le code, on ne vérifiera donc que les rôles élémentaires et parfois les roles automatiques. Si vous ajoutez une nouvelle fonctionnalité, il suffira d'ajouter un nouveau rôle.
 
