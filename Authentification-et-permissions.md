@@ -95,7 +95,7 @@ Notez que tout rôle créé **doit commencer par `ROLE_`** sinon il ne sera pas 
 
 Si vous souhaitez ajouter un nouveau rôle (que ce soit un groupe de permission ou un droit élémentaire), alors il vous suffit de l'ajouter au fichier `app/config/security.yml`. Puis ajouter sa description dans `src/Etu/Core/UserBundle/Resources/translations/messages.fr.yml` à la catégorie `user.admin.userRoles`.
 
-Récupération des infos de l'utilisateur courant
+Récupération les infos de l'utilisateur courant
 -----------------------------------------------
 Sur EtuUTT, il existe trois types d'utilisateurs :
 * Les utilisateurs anonymes (non connectés)
