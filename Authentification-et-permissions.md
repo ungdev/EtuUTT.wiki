@@ -11,7 +11,7 @@ Attribuer un groupe de permission à un membre
 ------------------------------------------------
 Vous devez disposer du droit élémentaire `ROLE_CORE_ADMIN_ROLES` pour faire cela (il est donné par `ROLE_ADMIN`.
 
-Rendez vous sur le profil du compte que vous souhaitez modifier. (en le recherchant sur le trombi par exemple). Puis cliquez sur le bouton *Modifier ses permissions*. Sur cette page vous pourrez attribuer des groupes de permissions en en cochant les cases, ou voir les droits élémentaires associés en cliquant sur le nom.
+Rendez vous sur le profil du compte que vous souhaitez modifier. (en le recherchant sur le trombi par exemple). Puis cliquez sur le bouton *Modifier ses permissions*. Sur cette page vous pourrez attribuer des groupes de permissions en cochant les cases, ou voir les droits élémentaires associés en cliquant sur les nom de groupes.
 
 Vous pouvez aussi passer par la console pour sela avec les commandes `etu:users:set-admin` et `etu:users:grant`
 
