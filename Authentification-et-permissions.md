@@ -41,8 +41,8 @@ La ça se complique ! Dans le fichier où vous avez enregistré votre service (`
 
 ```yaml
 services:
-    newsletter_manager:
-        class:     AppBundle\Newsletter\NewsletterManager
+    exemple_manager:
+        class:     AppBundle\Exemple\ExempleManager
         arguments: ['@security.authorization_checker']
 ```
 
