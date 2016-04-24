@@ -4,6 +4,7 @@
 * Core
   * [Installation (dev)](https://github.com/ungdev/EtuUTT/wiki/Installation-d'un-environnement-de-d%C3%A9veloppement)
   * [Déploiement (prod)](https://github.com/ungdev/EtuUTT/wiki/D%C3%A9ploiement)
+  * [Authentification et permissions](https://github.com/ungdev/EtuUTT/wiki/Authentification-et-permissions)
 * Modules
   * [Notifications](https://github.com/ungdev/EtuUTT/wiki/Notifications)
   * [Badges](https://github.com/ungdev/EtuUTT/wiki/Badges)
