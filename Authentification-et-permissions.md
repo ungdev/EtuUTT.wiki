@@ -1,3 +1,82 @@
+Tout le système d'identification d'EtuUTT utilise le composant *Security* de Symfony. On utilise donc le système de *roles*.
+
+Un Rôle est tout simplement une permission ou un groupe de permissions. L'avantage de ces rôles, c'est qu'on peut lui faire hériter d'autres rôles. Sur EtuUTT nous avons choisis de faire trois types de rôles :
+* Les roles de groupe : Administrateur, modérateur, etc.
+* Les roles élémentaires : le droit de voir les photos d'argentique, le droit de les administer, etc.
+* Les roles automatiques : Il dépendent du type de compte par exemple.
+
+Dans le code, on ne vérifiera donc que les rôles élémentaires et parfois les roles automatiques. Si vous ajoutez une nouvelle fonctionnalité, il suffira d'ajouter un nouveau rôle.
+
+### Vérifier les rôles de l'utilisateur
+Pour vérifier si un utilisateur a le droit de faire quelque chose, il y a plusieurs méthodes en fonction de la situation.
+
+#### Dans un contrôleur
+Pour tester si l'utilisateur connecté dispose d'un droit :
+```php
+// Qui a le drooooit ?
+if ($this->isGranted('ROLE_XXXXX')) {
+    // Oui !
+}
+```
+
+Sinon, si votre but est d'interdire totalement l'accès et de
+* Rediriger vers la page de connexion si l'utilisateur n'est pas connecté
+* Renvoyer à la page d'accueil avec un message d'erreur si l'utilisateur est connecté mais n'a pas le droit
+
+Alors la fonction suivante est faite pour vous, et elle fait tout en une ligne :+1: 
+```php
+$this->denyAccessUnlessGranted('ROLE_XXXX'));
+```
+
+#### Dans un template
+Dans un template twig, encore une fois, c'est très simple, il vous suffit de faire
+
+```twig
+{% if is_granted('ROLE_XXXX') %}
+   Oui ! Tu as le droit de XXXX !
+{% endif %}
+```
+#### Dans un service
+La ça se complique ! Dans le fichier où vous avez enregistré votre service (`service.yml`), ajoutez le parametre `@security.authorization_checker`. Pour que ça ressemble à un truc comme ça :
+
+```yaml
+services:
+    newsletter_manager:
+        class:     AppBundle\Newsletter\NewsletterManager
+        arguments: ['@security.authorization_checker']
+```
+
+Ensuite dans le fichier de classe de votre service, ajoutez un attribut pour stocker `AutorizationChecker` et enregistré le au moment de la construction de l'objet.
+
+Vous pourrez ensuite accéder à `$this->authorizationChecker->isGranted` pour vérifier les permissions.
+
+```php
+namespace AppBundle\Example;
+
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
+
+class ExampleManager
+{
+    protected $authorizationChecker;
+
+    public function __construct(AuthorizationCheckerInterface $authorizationChecker)
+    {
+        $this->authorizationChecker = $authorizationChecker;
+    }
+
+    public function arbeit()
+    {
+        if ($this->authorizationChecker->isGranted('ROLE_NEWSLETTER_ADMIN')) {
+            // oui
+        }
+    }
+}
+```
+
+### Modifier la hiérarchie des roles
+
+### Ajouter un nouveau role
+
 Les types d'utilisateurs
 -------------------------------
 Sur EtuUTT, il existe deux types d'utilisateurs :
@@ -8,113 +87,10 @@ Cette différence est très importante, car bien que ce sont tous les deux des u
 
 On verra par la suite comment les différencier et comment accéder à leurs informations.
 
+L'authentification
+------------------
 
-
-
-
-On peut séparer l'identification de l'utilisateur connecté en  la connexion d'un utilisateur d'EtuUTT en 3 parties à traiter sépareem
-
-* Le type d'utilisateur
-  * Organisation
-  * Association
-* La connexion
-  * Connexion par CAS
-  * Connexion par mot de passe
-* Les droits
-
-
-Le UserLayer et le SessionLayer
--------------------------------
-
-Afin d'effectuer des opérations simples mais répétitives d'actions de vérifications
-des utilisateurs, il existe deux classes, appelées `Layer` car elle mettent à
-disposition une interface commune aussi bien pour les associations que pour les
-utilisateurs.
-
-### Le SessionLayer
-
-Le premier layer est le `SessionLayer`. Il utilise les données stockées en session pour déterminer
-ses caractéristiques. Le problème de ce layer est qu'il n'est pas mis à jour si les données changent.
-
-Il s'utilise principalement dans les classes de définitions des modules, où il est
-accessible alors que le UserLayer ne l'est pas (Symfony n'a pas encore booté).
-
-Le `SessionLayer` dispose de sept méthodes :
-	- `isConnected()`
-	- `isUser()`
-	- `isOrga()`
-	- `isStudent()`
-	- `isUttMember()`
-	- `isExternal()`
-	- `getUser()`
-
-Par exemple, dans `src/Etu/Module/BugsBundle/EtuModulesBugsBundle.php` :
-
-	``` php
-	<?php
-	namespace Etu\Module\BugsBundle;
-
-	// ...
-
-	class EtuModuleBugsBundle extends Module
-    {
-		// ...
-
-		// Le module ne va booter que si l'utilisateur courant est connecté
-		// et en tant qu'utilisateur classique
-    	public function mustBoot()
-    	{
-    		return $this->getSessionLayer()->isUser();
-    	}
-
-		// ...
-    }
-	```
-
-### Le UserLayer
-
-Le second layer, le `UserLayer`, est principalement utile dans le contrôleur.
-Il s'utilise une fois que le EtuUserBundle a créé l'utilisateur à partir de la session,
-il est donc mis à jour lors de la modification des données (il tire des données de la base de
-données).
-
-Le `UserLayer` dispose de sept méthodes :
-	- `isConnected()`
-	- `isUser()`
-	- `isOrga()`
-	- `isStudent()`
-	- `isUttMember()`
-	- `isExternal()`
-	- `getUser()`
-
-Par exemple, dans le `BugsAdminController` :
-
-	``` php
-	<?php
-	namespace Etu\Module\BugsBundle\Controller;
-
-	// ...
-
-	class BugsAdminController extends Controller
-	{
-
-		// ...
-
-		public function assignAction($id, $slug)
-		{
-			// Si la personne présente actuellement n'est pas un utilisateur classique (déconnecté ou
-			// association), ou si il n'a pas la permission 'bugs.admin', on lui empêche l'accès à l'action.
-			if (! $this->getUserLayer()->isUser() || ! $this->getUser()->hasPermission('bugs.admin')) {
-				return $this->createAccessDeniedResponse();
-			}
-
-			// ...
-
-		}
-
-		// ...
-	}
-	```
+Il existe deux façon pour un utilisateur de se connecter : via le CAS ou par mot de passe.
 
 
 Les permissions
