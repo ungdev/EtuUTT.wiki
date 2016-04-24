@@ -1,0 +1,223 @@
+Les types d'utilisateurs
+-------------------------------
+Sur EtuUTT, il existe deux types d'utilisateurs :
+* [Les utilisateurs classiques](Entité-User) (étudiants, membres de l'UTT, exterieurs, etc.)
+* [Les organisations](Entité-Organization) (associations, clubs et élus).
+
+Cette différence est très importante, car bien que ce sont tous les deux des utilisateurs, et qu'on accédera à l'objet qui les représente de la même façon, l'objet ne comporte pas du tout les mêmes champs (il n'est pas stocké dans la même table de la BDD) et on ne peut donc pas les traiter de la même façon.
+
+On verra par la suite comment les différencier et comment accéder à leurs informations.
+
+
+
+
+
+On peut séparer l'identification de l'utilisateur connecté en  la connexion d'un utilisateur d'EtuUTT en 3 parties à traiter sépareem
+
+* Le type d'utilisateur
+  * Organisation
+  * Association
+* La connexion
+  * Connexion par CAS
+  * Connexion par mot de passe
+* Les droits
+
+
+Le UserLayer et le SessionLayer
+-------------------------------
+
+Afin d'effectuer des opérations simples mais répétitives d'actions de vérifications
+des utilisateurs, il existe deux classes, appelées `Layer` car elle mettent à
+disposition une interface commune aussi bien pour les associations que pour les
+utilisateurs.
+
+### Le SessionLayer
+
+Le premier layer est le `SessionLayer`. Il utilise les données stockées en session pour déterminer
+ses caractéristiques. Le problème de ce layer est qu'il n'est pas mis à jour si les données changent.
+
+Il s'utilise principalement dans les classes de définitions des modules, où il est
+accessible alors que le UserLayer ne l'est pas (Symfony n'a pas encore booté).
+
+Le `SessionLayer` dispose de sept méthodes :
+	- `isConnected()`
+	- `isUser()`
+	- `isOrga()`
+	- `isStudent()`
+	- `isUttMember()`
+	- `isExternal()`
+	- `getUser()`
+
+Par exemple, dans `src/Etu/Module/BugsBundle/EtuModulesBugsBundle.php` :
+
+	``` php
+	<?php
+	namespace Etu\Module\BugsBundle;
+
+	// ...
+
+	class EtuModuleBugsBundle extends Module
+    {
+		// ...
+
+		// Le module ne va booter que si l'utilisateur courant est connecté
+		// et en tant qu'utilisateur classique
+    	public function mustBoot()
+    	{
+    		return $this->getSessionLayer()->isUser();
+    	}
+
+		// ...
+    }
+	```
+
+### Le UserLayer
+
+Le second layer, le `UserLayer`, est principalement utile dans le contrôleur.
+Il s'utilise une fois que le EtuUserBundle a créé l'utilisateur à partir de la session,
+il est donc mis à jour lors de la modification des données (il tire des données de la base de
+données).
+
+Le `UserLayer` dispose de sept méthodes :
+	- `isConnected()`
+	- `isUser()`
+	- `isOrga()`
+	- `isStudent()`
+	- `isUttMember()`
+	- `isExternal()`
+	- `getUser()`
+
+Par exemple, dans le `BugsAdminController` :
+
+	``` php
+	<?php
+	namespace Etu\Module\BugsBundle\Controller;
+
+	// ...
+
+	class BugsAdminController extends Controller
+	{
+
+		// ...
+
+		public function assignAction($id, $slug)
+		{
+			// Si la personne présente actuellement n'est pas un utilisateur classique (déconnecté ou
+			// association), ou si il n'a pas la permission 'bugs.admin', on lui empêche l'accès à l'action.
+			if (! $this->getUserLayer()->isUser() || ! $this->getUser()->hasPermission('bugs.admin')) {
+				return $this->createAccessDeniedResponse();
+			}
+
+			// ...
+
+		}
+
+		// ...
+	}
+	```
+
+
+Les permissions
+---------------
+
+EtuUTT et plus précisément le EtuUserBundle met en place un système de permissions simple
+pour vérifier l'accès aux ressources.
+
+### Vérification de permissions
+
+Afin de vérifier qu'un utilisateur a une permission spécifique, il suffit d'utiliser la méthode
+`hasPermission($permissionName)`.
+
+**Note :** La méthode `hasPermission` existe dans l'entité `Organization` mais elle renvoit
+toujours false (les associations n'ont pas de permission spécifique).
+
+**Note :** La méthode `hasPermission` renvoit toujours true si l'utilisateur connecté est
+administrateur global (`isAdmin == true`).
+
+### Ajout de permissions
+
+Pour ajouter une permission (ne fonctionne que sur une entité `User`) :
+
+	``` php
+	<?php
+	$user->addPermission($permissionName);
+
+	$em->persist($user);
+	$em->flush();
+
+### Suppression de permissions
+
+Pour supprimer une permission (ne fonctionne que sur une entité `User`) :
+
+	``` php
+	<?php
+	$user->removePermission($permissionName);
+
+	$em->persist($user);
+	$em->flush();
+
+### Les permissions dans les modules
+
+Vos modules peuvent bien évidemment mettre en place leurs propres permissions.
+Cependant, afin de faciliter l'ajout de permissions en proposant un accès depuis
+l'interface d'administration, il est intéressant de les déclarer auprès du
+CoreBundle. Pour cela, votre module doit mettre en place un méthode
+`getAvailablePermissions` renvoyant un tableau contenant les permissions
+mises en place par le module.
+
+Il existe deux types de permissions : celle activées par défaut et désactivables et
+celle désactivées par défaut et activables. Par exemple, la permission `bug.add` est
+active par défaut, car chaque utilisateur a par défaut la possibilité de commenter
+un bug, mais la permission `bug.admin` est désactivée par défaut car réservée aux
+administrateurs et aux développeurs.
+
+La gestion des permissions de EtuUTT prend en compte ces deux possibilités au travers
+de la classe `Etu\Core\CoreBundle\Framework\Definition\Permission` :
+
+	``` php
+	<?php
+	use Etu\Core\CoreBundle\Framework\Definition\Permission;
+
+	// ...
+
+	public function getAvailablePermissions()
+	{
+		return array(
+							// Nom           Active ou inactive par défaut       Description
+			new Permission( 'bugs.add',      Permission::DEFAULT_ENABLED,        'Peut ajouter/commenter un bug'),
+			new Permission( 'bugs.admin',    Permission::DEFAULT_DISABLED,       'Peut administrer les bugs'),
+		);
+	}
+	```
+
+De cette manière, dans l'interface d'administration, les administrateurs pourront
+facilement ajouter/supprimer des permissions aux différents membres sans utiliser
+la ligne de commande et sans chercher dans le code.
+
+### Les permissions d'associations
+
+Afin de donner des droits aux membres sur les différentes associations, il existe
+des *permissions d'associations*. Ces permissions sont une liste des possibilités
+à restreindre de chaque associations (accès au dailymail, envoit de notifications,
+etc.).
+
+Elles se définissent de la même manière que les permissions classiques exceptés
+qu'elles utilisent la classe OrgaPermission :
+
+	``` php
+	<?php
+	use Etu\Core\CoreBundle\Framework\Definition\OrgaPermission;
+
+	// ...
+
+	public function getAvailablePermissions()
+	{
+		return array(
+							    // Nom                 Description
+			new OrgaPermission( 'dailymail.send',      'Peut modifier le dailymail de l\'association'),
+		);
+	}
+	```
+
+Chaque association aura ensuite la possibilité de donner cette permission à ses
+membres au travers de l'interface d'administration.
