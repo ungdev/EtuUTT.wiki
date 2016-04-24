@@ -8,6 +8,9 @@
 * Modules
   * [Notifications](https://github.com/ungdev/EtuUTT/wiki/Notifications)
   * [Badges](https://github.com/ungdev/EtuUTT/wiki/Badges)
+* Référence
+    * [User](Entité-User)
+    * [Organization](Entité-Organization)
 * API
   * [Vue d'ensemble](https://github.com/ungdev/EtuUTT/wiki/Vue-d'ensemble)
   * [Conventions](https://github.com/ungdev/EtuUTT/wiki/Conventions-pour-l'API)
