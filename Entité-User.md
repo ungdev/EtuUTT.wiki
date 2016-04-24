@@ -21,8 +21,3 @@ TODO : Ne pas mettre les getter et setters
 Clés étrangères
 ---------------
 TODO
-
-
-### TODO
-* ajouter le lien vers l'entité organization
-* Ajouter le lien vers la liste des droits
