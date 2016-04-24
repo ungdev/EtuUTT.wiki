@@ -1,11 +1,14 @@
 Tout le système d'identification d'EtuUTT utilise le composant *Security* de Symfony. On utilise donc le système de *roles*.
 
 Un Rôle est tout simplement une permission ou un groupe de permissions. L'avantage de ces rôles, c'est qu'on peut lui faire hériter d'autres rôles. Sur EtuUTT nous avons choisis de faire trois types de rôles :
-* Les roles de groupe : Administrateur, modérateur, etc.
-* Les roles élémentaires : le droit de voir les photos d'argentique, le droit de les administer, etc.
-* Les roles automatiques : Il sont générés automatiquement en fonction du type de compte.
+* Les groupes de permissions : Administrateur, modérateur, etc.
+* Les permissions élémentaires : le droit de voir les photos d'argentique, le droit de les administrer, etc.
+* Les rôles automatiques : Il sont générés automatiquement en fonction du type de compte.
 
-Dans le code, on ne vérifiera donc que les rôles élémentaires et parfois les roles automatiques. Si vous ajoutez une nouvelle fonctionnalité, il suffira d'ajouter un nouveau rôle.
+Dans le code, on ne vérifiera donc que les rôles élémentaires et parfois les rôles automatiques. Si vous ajoutez une nouvelle fonctionnalité, il suffira d'ajouter un nouveau rôle.
+
+### Attribuer des rôles de groupes
+Pour autoriser quelqu'un à faire quelquechose,
 
 ### Vérifier les rôles de l'utilisateur
 Pour vérifier si un utilisateur a le droit de faire quelque chose, il y a plusieurs méthodes en fonction de la situation.
@@ -73,7 +76,11 @@ class ExampleManager
 }
 ```
 
-### Modifier la hiérarchie des roles
+### Voir et modifier la hiérarchie des rôles
+
+Sur EtuUTT en bas de la page [admin/users/permissions](http://etu.utt.fr/admin/users/permissions), vous pouvez voir la hiérarchie des roles. Cette hiérarchie fait en sorte que lorsqu'on est dans un *role de groupe* ou dans un *role automatique*, on hérite de toutes les permissions élémentaires qui y sont associés.
+
+Cette page permet, par la même occasion de voir qui a des droits sur le site.
 
 ### Ajouter un nouveau role
 
