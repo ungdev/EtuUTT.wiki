@@ -2,15 +2,19 @@ Tout le système d'identification d'EtuUTT utilise le composant *Security* de Sy
 
 Un Rôle est tout simplement une permission ou un groupe de permissions. L'avantage de ces rôles, c'est qu'on peut lui faire hériter d'autres rôles. Sur EtuUTT nous avons choisis de faire trois types de rôles :
 * Les groupes de permissions : Administrateur, modérateur, etc.
-* Les permissions élémentaires : le droit de voir les photos d'argentique, le droit de les administrer, etc.
+* Les droits élémentaires : le droit de voir les photos d'argentique, le droit de les administrer, etc.
 * Les rôles automatiques : Il sont générés automatiquement en fonction du type de compte.
 
 Dans le code, on ne vérifiera donc que les rôles élémentaires et parfois les rôles automatiques. Si vous ajoutez une nouvelle fonctionnalité, il suffira d'ajouter un nouveau rôle.
 
-### Attribuer des rôles de groupes
-Pour autoriser quelqu'un à faire quelquechose,
+### Attribuer un groupe de permission à un membre
+Vous devez disposer du droit élémentaire `ROLE_CORE_ADMIN_ROLES` pour faire cela (il est donné par `ROLE_ADMIN`.
 
-### Vérifier les rôles de l'utilisateur
+Rendez vous sur le profil du compte que vous souhaitez modifier. (en le recherchant sur le trombi par exemple). Puis cliquez sur le bouton *Modifier ses permissions*. Sur cette page vous pourrez attribuer des groupes de permissions en en cochant les cases, ou voir les droits élémentaires associés en cliquant sur le nom.
+
+Vous pouvez aussi passer par la console pour sela avec les commandes `etu:users:set-admin` et `etu:users:grant`
+
+### Vérifier les rôles de l'utilisateur dans le code
 Pour vérifier si un utilisateur a le droit de faire quelque chose, il y a plusieurs méthodes en fonction de la situation.
 
 #### Dans un contrôleur
@@ -80,19 +84,33 @@ class ExampleManager
 
 Sur EtuUTT en bas de la page [admin/users/permissions](http://etu.utt.fr/admin/users/permissions), vous pouvez voir la hiérarchie des roles. Cette hiérarchie fait en sorte que lorsqu'on est dans un *role de groupe* ou dans un *role automatique*, on hérite de toutes les permissions élémentaires qui y sont associés.
 
-Cette page permet, par la même occasion de voir qui a des droits sur le site.
+Pour modifier la hiérarchie des rôles, il faut modifier `app/config/security.yml`.
 
-### Ajouter un nouveau role
+Notez que tout role créé **doit commencer par `ROLE_`** sinon il ne sera pas valide. (imposé par symfony)
 
-Les types d'utilisateurs
--------------------------------
-Sur EtuUTT, il existe deux types d'utilisateurs :
+Si vous souhaitez ajouter un nouveau rôle (que ce soit un groupe de permission ou un droit élémentaire), alors il vous suffit de l'ajouter au fichier `app/config/security.yml`. Puis ajouter sa description dans `src/Etu/Core/UserBundle/Resources/translations/messages.fr.yml` à la catégorie `user.admin.userRoles`.
+
+Récupération des infos de l'utilisateur courant
+-----------------------------------------------
+Sur EtuUTT, il existe trois types d'utilisateurs :
+* Les utilisateurs anonymes (non connectés)
 * [Les utilisateurs classiques](Entité-User) (étudiants, membres de l'UTT, exterieurs, etc.)
 * [Les organisations](Entité-Organization) (associations, clubs et élus).
 
-Cette différence est très importante, car bien que ce sont tous les deux des utilisateurs, et qu'on accédera à l'objet qui les représente de la même façon, l'objet ne comporte pas du tout les mêmes champs (il n'est pas stocké dans la même table de la BDD) et on ne peut donc pas les traiter de la même façon.
+Cette différence est très importante, car bien que ce sont tous des utilisateurs, et que pour les deux derniers, on accèdera à l'objet qui les représente de la même façon, l'objet ne comporte pas du tout les mêmes champs (il n'est pas stocké dans la même table de la BDD) et on ne peut donc pas les traiter de la même façon.
 
-On verra par la suite comment les différencier et comment accéder à leurs informations.
+Il existes 3 roles automatiques concernant les types de comptes:
+* `IS_AUTHENTICATED_FULLY` : Ce rôle spécial, permet de savoir si le visiteur **n'est pas** anonyme.
+* `ROLE_USER` : Ce rôle est donné à tout compte `User`
+* `ROLE_ORGA` : Ce rôle est donné à tout compte `Organization`
+
+Une fois que vous savez que votre utilisateur est connecté en tant qu'un utilisateur ou une organisation, vous pouvez accéder à ses informations :
+
+#### Dans un contrôleur
+#### Dans un template
+#### Dans un service
+
+
 
 L'authentification
 ------------------
